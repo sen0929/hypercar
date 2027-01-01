@@ -202,9 +202,9 @@
       "allowOutboundIap2": true,
       "abortWhenCarPlayWindowClosed": false,
       "preferMdnsAirplay": true,
-      "requireAirplayActivation": true,
+      "requireAirplayActivation": false,
       "advertiseOnCurrentWifi": true,
-      "requireFreshCtrlInvite": true,
+      "requireFreshCtrlInvite": false,
       "fallbackAirplayPorts": [
         7000,
         7001,

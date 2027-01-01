@@ -198,6 +198,10 @@ data class HeadUnitProfile(
             openEaSessions = false, sendCarPlayAvailability = true, sendTransportIdentifier = true,
             advertiseOnCurrentWifi = false, requireAirplayActivation = true, requireFreshCtrlInvite = false, nbtAudioFirst = false,
             mbuxScreenBootstrap = false, id9ScreenBootstrap = false)
+        // Pin the VW gateway-fallback policy so a remote catalog refresh
+        // cannot restore the invitation-only deadlock on 869A/5739.
+        "volkswagen_mib" -> copy(requireAirplayActivation = false, requireFreshCtrlInvite = false,
+            nbtAudioFirst = false, mbuxScreenBootstrap = false, id9ScreenBootstrap = false)
         HeadUnitProfiles.HYUNDAI_CCNC_ID -> copy(allowOutboundIap2 = true, dropProfilesBeforeIap2 = false,
             openEaSessions = false, sendCarPlayAvailability = true, sendTransportIdentifier = true,
             replyPowerUpdates = true, advertiseOnCurrentWifi = false, requireAirplayActivation = true,
@@ -492,9 +496,12 @@ object HeadUnitProfiles {
         allowOutboundIap2 = true,
         abortWhenCarPlayWindowClosed = false,
         preferMdnsAirplay = true,
-        requireAirplayActivation = true,
+        // 869A/5739 (Passat 2025) sends 0x5703 hotspot credentials but never a
+        // ctrl invite, so waiting for activation deadlocks. Allow the gateway
+        // fallback (192.168.40.1:7000) like the Audi proactive path.
+        requireAirplayActivation = false,
         advertiseOnCurrentWifi = true,
-        requireFreshCtrlInvite = true,
+        requireFreshCtrlInvite = false,
         fallbackAirplayPorts = listOf(7000, 7001, 7100, 17000),
         pairingHint = "先完成系统蓝牙配对，在「目标车机」选定这台大众车机；首次请手动连接车机 Wi-Fi，并在车机确认 Apple CarPlay。",
     )

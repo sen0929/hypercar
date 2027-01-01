@@ -69,10 +69,15 @@ class HeadUnitActivationPolicyTest {
         }
     }
 
-    @Test fun volkswagenRequiresActivationAndKeepsItsInvitationGate() {
+    @Test fun volkswagenAllowsGatewayFallbackWithoutInvitation() {
         val vw = HeadUnitProfiles.VOLKSWAGEN
         assertTrue(vw.verified)
-        assertTrue(vw.requireAirplayActivation)
+        assertFalse(vw.requireAirplayActivation)
+        assertFalse(vw.requireFreshCtrlInvite)
+        // A stale remote catalog must not restore the invitation-only gate.
+        val stale = vw.copy(requireAirplayActivation = true, requireFreshCtrlInvite = true).connectionPolicy()
+        assertFalse(stale.requireAirplayActivation)
+        assertFalse(stale.requireFreshCtrlInvite)
         assertTrue(vw.allowOutboundIap2)
         assertFalse(vw.dropProfilesBeforeIap2)
     }
@@ -128,15 +133,11 @@ class HeadUnitActivationPolicyTest {
         assertFalse(HeadUnitProfiles.GENERIC.connectionPolicy().requireAirplayActivation)
     }
 
-    @Test fun volkswagenRejectsOldMissingAndFutureInvites() {
+    @Test fun volkswagenAcceptsInvitesWithoutFreshnessGate() {
         val vw = HeadUnitProfiles.VOLKSWAGEN
-        assertFalse(HeadUnitActivationPolicy.acceptsInvitation(vw, 0, 50_000))
-        assertFalse(HeadUnitActivationPolicy.acceptsInvitation(vw, 7_000, 50_000))
-        assertFalse(HeadUnitActivationPolicy.acceptsInvitation(vw, 50_001, 50_000))
+        assertTrue(HeadUnitActivationPolicy.acceptsInvitation(vw, 0, 50_000))
+        assertTrue(HeadUnitActivationPolicy.acceptsInvitation(vw, 7_000, 50_000))
         assertTrue(HeadUnitActivationPolicy.acceptsInvitation(vw, 43_000, 50_000))
-        assertTrue(HeadUnitActivationPolicy.acceptsInvitation(vw, 30_000, 50_000))
-        assertFalse(HeadUnitActivationPolicy.acceptsInvitation(vw, 29_999, 50_000))
-        assertFalse(HeadUnitActivationPolicy.acceptsInvitation(vw, 49_000, 50_000, sameNetwork = false))
         assertTrue(HeadUnitActivationPolicy.acceptsInvitation(HeadUnitProfiles.BMW_ID85, 7_000, 50_000))
     }
 
